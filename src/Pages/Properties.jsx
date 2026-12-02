@@ -1,9 +1,12 @@
 
-import { useState } from 'react'
-import properties from '../Data/properties.js'
+import { useState, useEffect } from 'react'
 import './Properties.css'
 
 function Properties() {
+    const [properties, setProperties] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+
     const [activeFilter, setActiveFilter] = useState('All')
     const [search, setSearch] = useState('')
     const [propertyType, setPropertyType] = useState('All')
@@ -12,9 +15,29 @@ function Properties() {
     const [bedrooms, setBedrooms] = useState('All')
     const [sortOrder, setSortOrder] = useState('default')
 
+    // Fetch properties from Spring Boot backend
+    useEffect(() => {
+        fetch('http://localhost:8090/api/properties')
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error('Failed to fetch properties')
+                }
+                return response.json()
+            })
+            .then((data) => {
+                setProperties(data)
+                setLoading(false)
+            })
+            .catch((error) => {
+                console.error('Error fetching properties:', error)
+                setError('Unable to load properties. Please try again.')
+                setLoading(false)
+            })
+    }, [])
+
     const formatPrice = (price, purpose) => {
         if (purpose === 'Rent') {
-            return `₹${price.toLocaleString('en-IN')}/month`
+            return `₹${Number(price).toLocaleString('en-IN')}/month`
         }
 
         if (price >= 10000000) {
@@ -29,13 +52,16 @@ function Properties() {
             const matchesPurpose =
                 activeFilter === 'All' || property.purpose === activeFilter
 
+            const searchText = search.toLowerCase()
+
             const matchesSearch =
-                property.title.toLowerCase().includes(search.toLowerCase()) ||
-                property.location.toLowerCase().includes(search.toLowerCase()) ||
-                property.city.toLowerCase().includes(search.toLowerCase())
+                (property.title || '').toLowerCase().includes(searchText) ||
+                (property.location || '').toLowerCase().includes(searchText) ||
+                (property.city || '').toLowerCase().includes(searchText)
 
             const matchesType =
-                propertyType === 'All' || property.type === propertyType
+                propertyType === 'All' ||
+                property.propertyType === propertyType
 
             const matchesMinPrice =
                 minPrice === '' || property.price >= Number(minPrice)
@@ -45,7 +71,9 @@ function Properties() {
 
             const matchesBedrooms =
                 bedrooms === 'All' ||
-                (bedrooms === '4+' ? property.bedrooms >= 4 : property.bedrooms === Number(bedrooms))
+                (bedrooms === '4+'
+                    ? property.bedrooms >= 4
+                    : property.bedrooms === Number(bedrooms))
 
             return (
                 matchesPurpose &&
@@ -89,7 +117,11 @@ function Properties() {
                 <div className="properties-toolbar">
                     <div>
                         <h2>Available Properties</h2>
-                        <p>{filteredProperties.length} properties found</p>
+                        <p>
+                            {loading
+                                ? 'Loading properties...'
+                                : `${filteredProperties.length} properties found`}
+                        </p>
                     </div>
 
                     <div className="property-filters">
@@ -189,13 +221,23 @@ function Properties() {
 
                 <div className="properties-grid">
 
-                    {filteredProperties.length > 0 ? (
+                    {loading ? (
+                        <div className="no-properties">
+                            <h3>Loading Properties...</h3>
+                            <p>Please wait while we fetch properties.</p>
+                        </div>
+                    ) : error ? (
+                        <div className="no-properties">
+                            <h3>Something Went Wrong</h3>
+                            <p>{error}</p>
+                        </div>
+                    ) : filteredProperties.length > 0 ? (
                         filteredProperties.map((property) => (
                             <article className="property-card" key={property.id}>
 
                                 <div className="property-image">
                                     <img
-                                        src={`${property.image}?auto=format&fit=crop&w=700&q=65`}
+                                        src={property.imageUrl}
                                         alt={property.title}
                                         loading="lazy"
                                         decoding="async"
@@ -217,6 +259,7 @@ function Properties() {
 
                                     <p className="property-location">
                                         <span>⌖</span> {property.location}
+                                        {property.city ? `, ${property.city}` : ''}
                                     </p>
 
                                     <h2 className="property-price">
@@ -232,7 +275,7 @@ function Properties() {
                                     </div>
 
                                     <div className="property-card-footer">
-                                        <span>{property.type}</span>
+                                        <span>{property.propertyType}</span>
                                         <button
                                             onClick={() =>
                                                 alert(`You selected: ${property.title}`)
@@ -255,7 +298,7 @@ function Properties() {
                 </div>
 
                 <p className="property-disclaimer">
-                    Note: These are sample property listings for demonstration purposes.
+                    Property listings are fetched directly from the EstateHub database.
                 </p>
 
             </section>

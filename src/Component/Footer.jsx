@@ -1,47 +1,49 @@
 
-function Footer() {
+import { Link } from 'react-router-dom'
+
+function Footer({ hideContactButton = false }) {
   return (
-    <footer className="site-footer" id="contact">
+    <footer className="site-footer" id="footer">
 
       <div className="footer-container">
 
         {/* Brand Section */}
         <div className="footer-brand">
-          <a href="/" className="footer-logo">
+          <Link to="/" className="footer-logo">
             Estate<span>Hub.</span>
-          </a>
+          </Link>
 
           <p>
             Discover exceptional properties and find a place
             that truly feels like home. Your next chapter
-            begins with us.
+            begins with EstateHub.
           </p>
 
           <div className="footer-socials">
-            <a href="#" aria-label="Instagram">ig</a>
-            <a href="#" aria-label="Facebook">f</a>
-            <a href="#" aria-label="LinkedIn">in</a>
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">ig</a>
+            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">f</a>
+            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn">in</a>
           </div>
         </div>
 
         {/* Quick Links */}
         <div className="footer-column">
           <h3>Quick Links</h3>
-          <a href="/">Home</a>
-          <a href="#properties">Properties</a>
-          <a href="#about">About Us</a>
-          <a href="#services">Our Services</a>
-          <a href="#contact">Contact</a>
+          <Link to="/home">Home</Link>
+          <Link to="/properties">Properties</Link>
+          <Link to="/about">About Us</Link>
+          <Link to="/service">Our Services</Link>
+          <Link to="/contact">Contact</Link>
         </div>
 
         {/* Property Links */}
         <div className="footer-column">
           <h3>Explore Properties</h3>
-          <a href="#properties">Apartments</a>
-          <a href="#properties">Luxury Homes</a>
-          <a href="#properties">Villas</a>
-          <a href="#properties">Commercial Spaces</a>
-          <a href="#properties">New Listings</a>
+          <Link to="/properties">Apartments</Link>
+          <Link to="/properties">Luxury Homes</Link>
+          <Link to="/properties">Villas</Link>
+          <Link to="/properties">Commercial Spaces</Link>
+          <Link to="/properties">New Listings</Link>
         </div>
 
         {/* Contact Section */}
@@ -52,9 +54,11 @@ function Footer() {
             Get in touch with our team today.
           </p>
 
-          <a href="#contact" className="footer-cta">
-            Get in Touch <span>↗</span>
-          </a>
+          {!hideContactButton && (
+            <Link to="/contact" className="footer-cta">
+              Get in Touch <span>↗</span>
+            </Link>
+          )}
         </div>
 
       </div>
@@ -66,8 +70,8 @@ function Footer() {
         </p>
 
         <div className="footer-bottom-links">
-          <a href="#privacy">Privacy Policy</a>
-          <a href="#terms">Terms & Conditions</a>
+          <Link to="/contact">Contact Us</Link>
+          <Link to="/about">About EstateHub</Link>
         </div>
       </div>
 

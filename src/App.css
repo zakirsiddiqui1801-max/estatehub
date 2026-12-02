@@ -212,6 +212,24 @@
 }
 
 
+
+.nav-admin-dashboard {
+    display: inline-block;
+    padding: 10px 16px;
+    background: #c6a15b;
+    color: #ffffff !important;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.nav-admin-dashboard:hover {
+    background: #a98543;
+    color: #ffffff !important;
+}
+
+
 /* //Hero section  */
 
 
